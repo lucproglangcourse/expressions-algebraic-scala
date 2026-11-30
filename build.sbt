@@ -7,3 +7,5 @@ libraryDependencies ++= Seq(
   "io.chrisdavenport" %% "cats-scalacheck" % "0.3.2"  % Test,
   "org.typelevel"     %% "cats-laws"       % "2.13.0" % Test
 )
+
+enablePlugins(ScraiPlugin)

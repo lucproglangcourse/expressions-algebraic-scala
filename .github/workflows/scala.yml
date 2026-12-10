@@ -18,6 +18,10 @@ jobs:
         distribution: 'temurin'
         java-version: '25'
     - uses: sbt/setup-sbt@v1
+    - name: Check code formatting
+      run: sbt scalafmtCheckAll
+    - name: Compile project
+      run: sbt compile
     - name: Run tests
       run: sbt "coverage ; test ; coverageReport"
     - uses: codecov/codecov-action@v7

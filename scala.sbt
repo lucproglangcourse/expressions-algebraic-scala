@@ -4,8 +4,11 @@ scalacOptions ++= Seq(
   "-deprecation",
   "-feature",
   "-unchecked",
-  "-Wvalue-discard",
   "-language:strictEquality",
+  "-Wunused:all",
+  "-Wvalue-discard",
+  "-Wnonunit-statement",
   "-Yexplicit-nulls",
-  "-Wsafe-init"
+  "-Wsafe-init",
+  "-Werror"
 )

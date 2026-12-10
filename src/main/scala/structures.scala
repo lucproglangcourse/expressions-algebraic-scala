@@ -48,9 +48,9 @@ object structures:
 //      case Mod(l, r)       => Mod(f(l), f(r))
 //  // end Functor[ExprF]
 
-  given [T](using Eq[T]): Eq[ExprF[T]] = Eq.fromUniversalEquals
+  given [T]: Eq[ExprF[T]] = Eq.fromUniversalEquals
 
-  given [T](using Show[T]): Show[ExprF[T]] = Show.fromToString
+  given [T]: Show[ExprF[T]] = Show.fromToString
 
   /**
     * Implicit value for declaring `ExprF` as an instance of
@@ -60,7 +60,7 @@ object structures:
   given Traverse[ExprF] = new DefaultTraverse[ExprF]:
     import cats.syntax.all.*
     override def traverse[G[_]: Applicative, A, B](fa: ExprF[A])(f: A => G[B]): G[ExprF[B]] = fa match
-      case c @ Constant(v) => c.pure[G]
+      case c @ Constant(_) => c.pure[G]
       case UMinus(r)       => f(r).map(UMinus(_))
       case Plus(l, r)      => (f(l), f(r)).mapN(Plus(_, _))
       case Minus(l, r)     => (f(l), f(r)).mapN(Minus(_, _))

@@ -17,7 +17,7 @@ scalacOptions ++= Seq(
 libraryDependencies ++= Seq(
   "io.higherkindness" %% "droste-core"     % "0.10.0",
   "io.chrisdavenport" %% "cats-scalacheck" % "0.3.2"  % Test,
-  "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
+  "org.scalameta" %% "munit-scalacheck" % "1.3.6" % Test,
   "org.typelevel"     %% "cats-laws"       % "2.13.0" % Test
 )
 

@@ -13,7 +13,7 @@ using
 [Droste](https://github.com/higherkindness/droste).
 
 Also illustrates property-based testing using
-[ScalaCheck](https://www.scalacheck.org).
+[ScalaCheck](https://www.scalacheck.org) through MUnit’s `ScalaCheckSuite`.
 
 To run the tests:
 

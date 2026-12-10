@@ -2,18 +2,12 @@ package edu.luc.cs.cs371.expressionsAlgebraic
 
 import cats.implicits.*
 import org.scalacheck.cats.implicits.*
-import org.scalacheck.{Arbitrary, Gen, Prop, Properties}
+import org.scalacheck.{Arbitrary, Gen}
 
-object lawTests extends Properties("lawTests"):
+/** Checks expression equality, rendering, and Cats functor and traverse laws. */
+class lawTests extends munit.ScalaCheckSuite:
 
   import structures.*, ExprF.*, Expr.*
-
-  val _ = property("equals1") = Prop { (Constant(3): ExprF[Nothing]) == Constant(3) }
-  val _ = property("equals2") = Prop { constant(3) == constant(3) }
-  val _ = property("equals3") = Prop { uminus(constant(3)) == uminus(constant(3)) }
-
-  val _ = property("toString1") = Prop { UMinus(Constant(3)).toString == "UMinus(Constant(3))" }
-  val _ = property("toString2") = Prop { uminus(constant(3)).toString == "UMinus(Constant(3))" }
 
   // TODO check if Traverse can help with this
   // η = point, ∘ = map, ⊛ = apply2
@@ -29,16 +23,44 @@ object lawTests extends Properties("lawTests"):
   given [A](using Arbitrary[A]): Arbitrary[ExprF[A]] = Arbitrary:
     val i = Arbitrary.arbInt.arbitrary
     val g = Arbitrary.arbitrary[A]
-    Gen.oneOf(genConstant(i), genUMinus(g), genPlus(g), genMinus(g), genTimes(g), genDiv(g), genMod(g))
+    Gen.oneOf(
+      genConstant(i),
+      genUMinus(g),
+      genPlus(g),
+      genMinus(g),
+      genTimes(g),
+      genDiv(g),
+      genMod(g)
+    )
 
   //  include(equal.laws[ExprF[Int]], "equalExprFInt.")
   //  include(equal.laws[ExprF[ExprF[Int]]], "equalExprF2Int.")
   //  include(equal.laws[ExprF[ExprF[ExprF[Int]]]], "equalExprF3Int.")
 
   // FIXME https://github.com/LoyolaChicagoCode/expressions-algebraic-scala/issues/15
-  //include(equal.laws[Expr], "equalExpr.")
+  // include(equal.laws[Expr], "equalExpr.")
 
-  include(cats.laws.discipline.FunctorTests[ExprF].functor[Int, Int, Int].all)
-  include(cats.laws.discipline.TraverseTests[ExprF].traverse[Int, Int, Int, Int, Option, Option].all)
+  private val functorLaws = cats.laws.discipline.FunctorTests[ExprF].functor[Int, Int, Int].all
+  private val traverseLaws =
+    cats.laws.discipline.TraverseTests[ExprF].traverse[Int, Int, Int, Int, Option, Option].all
+
+  test("equals1"):
+    assert((Constant(3): ExprF[Nothing]) == Constant(3))
+
+  test("equals2"):
+    assert(constant(3) == constant(3))
+
+  test("equals3"):
+    assert(uminus(constant(3)) == uminus(constant(3)))
+
+  test("toString1"):
+    assertEquals(UMinus(Constant(3)).toString, "UMinus(Constant(3))")
+
+  test("toString2"):
+    assertEquals(uminus(constant(3)).toString, "UMinus(Constant(3))")
+
+  for (name, law) <- functorLaws.properties do property(name)(law)
+
+  for (name, law) <- traverseLaws.properties do property(name)(law)
 
 end lawTests

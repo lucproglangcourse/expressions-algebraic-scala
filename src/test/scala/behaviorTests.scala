@@ -1,36 +1,64 @@
 package edu.luc.cs.cs371.expressionsAlgebraic
 
 import higherkindness.droste.*
-import org.scalacheck.{Prop, Properties}
 
-object behaviorTests extends Properties("behaviorTests"):
+/** Checks evaluation, expression size and height, and type-safe equality. */
+class behaviorTests extends munit.ScalaCheckSuite:
 
   import behaviors.*
-  import structures.ExprF.{ Constant, UMinus }
+  import structures.ExprF.{Constant, UMinus}
 
   val ev = scheme.cata(evaluate)
-  val _ = property("evaluate1") = Prop { ev(fixtures.complex1) == -1 }
-  val _ = property("evaluate2") = Prop { ev(fixtures.complex2) == 0 }
 
   val si = scheme.cata(size)
-  val _ = property("size1") = Prop { si(fixtures.complex1) == 9 }
-  val _ = property("size2") = Prop { si(fixtures.complex2) == 10 }
 
   val he = scheme.cata(height)
-  val _ = property("height1") = Prop { he(fixtures.complex1) == 4 }
-  val _ = property("height2") = Prop { he(fixtures.complex2) == 5 }
 
   val en = scheme.cata(evaluateNat)
-  val _ = property("evaluateNat1") = Prop { en(fixtures.simple1) == Some(3) }
-  val _ = property("evaluateNat2") = Prop { en(fixtures.simple2) == Some(1) }
-  val _ = property("evaluateNat3") = Prop { en(fixtures.complex1) == None }
-  val _ = property("evaluateNat4") = Prop { en(fixtures.complex2) == None }
 
   val one = UMinus(Constant(1))
   val two = UMinus(Constant(2))
-  val _ = property("safeEq1") = Prop { one == one }
-  val _ = property("safeEq2") = Prop { one != two }
-  val _ = property("unsafeEq1") = Prop { one == one }
-  val _ = property("unsafeEq2") = Prop { one != two }
+
+  test("evaluate1"):
+    assertEquals(ev(fixtures.complex1), -1)
+
+  test("evaluate2"):
+    assertEquals(ev(fixtures.complex2), 0)
+
+  test("size1"):
+    assertEquals(si(fixtures.complex1), 9)
+
+  test("size2"):
+    assertEquals(si(fixtures.complex2), 10)
+
+  test("height1"):
+    assertEquals(he(fixtures.complex1), 4)
+
+  test("height2"):
+    assertEquals(he(fixtures.complex2), 5)
+
+  test("evaluateNat1"):
+    assertEquals(en(fixtures.simple1), Some(3))
+
+  test("evaluateNat2"):
+    assertEquals(en(fixtures.simple2), Some(1))
+
+  test("evaluateNat3"):
+    assertEquals(en(fixtures.complex1), None)
+
+  test("evaluateNat4"):
+    assertEquals(en(fixtures.complex2), None)
+
+  test("safeEq1"):
+    assert(one == one)
+
+  test("safeEq2"):
+    assert(one != two)
+
+  test("unsafeEq1"):
+    assert(one == one)
+
+  test("unsafeEq2"):
+    assert(one != two)
 
 end behaviorTests

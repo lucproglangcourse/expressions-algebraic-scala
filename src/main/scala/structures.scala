@@ -4,19 +4,17 @@ import cats.{Applicative, Eq, Show, Traverse}
 import higherkindness.droste.data.Fix
 import higherkindness.droste.util.DefaultTraverse
 
-/**
-  * In this example, we represent arithmetic expressions as trees
-  * (initial algebra for the endofunctor defined below).
+/** In this example, we represent arithmetic expressions as trees (initial algebra for the
+  * endofunctor defined below).
   */
 object structures:
 
-  /**
-    * Endofunctor for (nongeneric) F-algebra in the category Scala types.
-    * Note that `A` is not a generic item type of the resulting algebraic
-    * data type. As can be seen below, once we form `Expr` as the least
-    * fixpoint of `ExprF`, `A` will go away.
+  /** Endofunctor for (nongeneric) F-algebra in the category Scala types. Note that `A` is not a
+    * generic item type of the resulting algebraic data type. As can be seen below, once we form
+    * `Expr` as the least fixpoint of `ExprF`, `A` will go away.
     *
-    * @tparam A argument of the endofunctor
+    * @tparam A
+    *   argument of the endofunctor
     */
   enum ExprF[+A] derives CanEqual:
     case Constant(value: Int) extends ExprF[Nothing]
@@ -29,13 +27,9 @@ object structures:
 
   import ExprF.*
 
-  /**
-    * Implicit value for declaring `ExprF` as an instance of
-    * typeclass `Functor` in Cats. This requires us to define
-    * `map`.
-    * Not really needed in the presence of the `Traverse`
-    * instance below, which defines a further generalization
-    * of `map`.
+  /** Implicit value for declaring `ExprF` as an instance of typeclass `Functor` in Cats. This
+    * requires us to define `map`. Not really needed in the presence of the `Traverse` instance
+    * below, which defines a further generalization of `map`.
     */
 //  given Functor[ExprF] = new Functor[ExprF]:
 //    override def map[A, B](fa: ExprF[A])(f: A => B): ExprF[B] = fa match
@@ -52,21 +46,20 @@ object structures:
 
   given [T]: Show[ExprF[T]] = Show.fromToString
 
-  /**
-    * Implicit value for declaring `ExprF` as an instance of
-    * typeclass `Traverse` in Cats. This requires us to define
-    * `traverse`.
+  /** Implicit value for declaring `ExprF` as an instance of typeclass `Traverse` in Cats. This
+    * requires us to define `traverse`.
     */
   given Traverse[ExprF] = new DefaultTraverse[ExprF]:
     import cats.syntax.all.*
-    override def traverse[G[_]: Applicative, A, B](fa: ExprF[A])(f: A => G[B]): G[ExprF[B]] = fa match
-      case c @ Constant(_) => c.pure[G]
-      case UMinus(r)       => f(r).map(UMinus(_))
-      case Plus(l, r)      => (f(l), f(r)).mapN(Plus(_, _))
-      case Minus(l, r)     => (f(l), f(r)).mapN(Minus(_, _))
-      case Times(l, r)     => (f(l), f(r)).mapN(Times(_, _))
-      case Div(l, r)       => (f(l), f(r)).mapN(Div(_, _))
-      case Mod(l, r)       => (f(l), f(r)).mapN(Mod(_, _))
+    override def traverse[G[_]: Applicative, A, B](fa: ExprF[A])(f: A => G[B]): G[ExprF[B]] =
+      fa match
+        case c @ Constant(_) => c.pure[G]
+        case UMinus(r)       => f(r).map(UMinus(_))
+        case Plus(l, r)      => (f(l), f(r)).mapN(Plus(_, _))
+        case Minus(l, r)     => (f(l), f(r)).mapN(Minus(_, _))
+        case Times(l, r)     => (f(l), f(r)).mapN(Times(_, _))
+        case Div(l, r)       => (f(l), f(r)).mapN(Div(_, _))
+        case Mod(l, r)       => (f(l), f(r)).mapN(Mod(_, _))
   // end Traverse[ExprF]
 
   /** Least fixpoint of `ExprF` as carrier object for the initial algebra. */

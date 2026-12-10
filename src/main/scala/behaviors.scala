@@ -2,10 +2,8 @@ package edu.luc.cs.cs371.expressionsAlgebraic
 
 import higherkindness.droste.*
 
-/**
-  * In this example, we define several behaviors of arithmetic expressions
-  * as specific ExprF-algebras. Note the nonrecursive nature of these
-  * algebras.
+/** In this example, we define several behaviors of arithmetic expressions as specific
+  * ExprF-algebras. Note the nonrecursive nature of these algebras.
   */
 object behaviors:
 
@@ -45,18 +43,16 @@ object behaviors:
     case Div(l, r)   => 1 + math.max(l, r)
     case Mod(l, r)   => 1 + math.max(l, r)
 
-  /**
-    * Evaluates an expression representing a natural number.
-    * If any of the partial results becomes negative,
-    * evaluation fails.
+  /** Evaluates an expression representing a natural number. If any of the partial results becomes
+    * negative, evaluation fails.
     */
   val evaluateNat: Algebra[ExprF, Option[Int]] = Algebra:
     case Constant(c) => for v <- Some(c); if v >= 0 yield v
     case UMinus(_)   => None
-    case Plus(l, r)  => for l1 <- l; r1 <- r  yield l1 + r1
+    case Plus(l, r)  => for l1 <- l; r1 <- r yield l1 + r1
     case Minus(l, r) => for l1 <- l; r1 <- r; if l1 >= r1 yield l1 - r1
-    case Times(l, r) => for l1 <- l; r1 <- r  yield l1 * r1
-    case Div(l, r)   => for l1 <- l; r1 <- r  yield l1 / r1
-    case Mod(l, r)   => for l1 <- l; r1 <- r  yield l1 % r1
+    case Times(l, r) => for l1 <- l; r1 <- r yield l1 * r1
+    case Div(l, r)   => for l1 <- l; r1 <- r yield l1 / r1
+    case Mod(l, r)   => for l1 <- l; r1 <- r yield l1 % r1
 
 end behaviors

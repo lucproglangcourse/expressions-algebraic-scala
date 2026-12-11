@@ -38,12 +38,12 @@ jobs:
       if: github.repository_owner == 'lucproglangcourse'
       run: |
         if [ -d src/test ] && [ -n "$(ls -A src/test)" ]; then
-          sbt "coverage ; testOnly * -- --exclude-tags=expected-fail ; coverageReport"
+          sbt "clean ; coverage ; testOnly * -- --exclude-tags=expected-fail ; coverageReport ; coverageOff"
         fi
 
     - name: Run full test suite (student fork)
       if: github.repository_owner != 'lucproglangcourse'
-      run: sbt "coverage ; test ; coverageReport"
+      run: sbt "clean ; coverage ; test ; coverageReport ; coverageOff"
 
     - uses: codecov/codecov-action@v7
       env:

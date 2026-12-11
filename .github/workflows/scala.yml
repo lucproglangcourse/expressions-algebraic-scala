@@ -26,18 +26,24 @@ jobs:
       run: sbt compile
 
     - name: Verify package stage build
-      run: grep JavaAppPackaging build.sbt && sbt stage || true
+      run: |
+        if grep -q JavaAppPackaging build.sbt; then
+          sbt stage
+        fi
 
     - name: Create scoverage directory
       run: mkdir -p "target/out/jvm/scala-3.9.0/${GITHUB_REPOSITORY##*/}/scoverage-data"
 
     - name: Run tests (upstream demo baseline)
       if: github.repository_owner == 'lucproglangcourse'
-      run: sbt --batch "coverage ; testOnly * -- --exclude-tags=expected-fail ; coverageReport"
+      run: |
+        if [ -d src/test ] && [ -n "$(ls -A src/test)" ]; then
+          sbt "coverage ; testOnly * -- --exclude-tags=expected-fail ; coverageReport"
+        fi
 
     - name: Run full test suite (student fork)
       if: github.repository_owner != 'lucproglangcourse'
-      run: sbt --batch "coverage ; test ; coverageReport"
+      run: sbt "coverage ; test ; coverageReport"
 
     - uses: codecov/codecov-action@v7
       env:

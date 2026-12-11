@@ -43,7 +43,10 @@ jobs:
 
     - name: Run full test suite (student fork)
       if: github.repository_owner != 'lucproglangcourse'
-      run: sbt "clean ; coverage ; test ; coverageReport ; coverageOff"
+      run: |
+        if [ -d src/test ] && [ -n "$(ls -A src/test)" ]; then
+          sbt "clean ; coverage ; test ; coverageReport ; coverageOff"
+        fi
 
     - uses: codecov/codecov-action@v7
       env:
